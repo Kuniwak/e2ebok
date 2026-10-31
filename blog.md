@@ -449,3 +449,37 @@ E2Eテストは、システムのすべての構成要素を結合して端か�
 - **E2Eテスト**：主要な業務フローの貫通確認、外部連携を含む忠実度の検証、および性能・使用性の妥当性確認に限定して配置する。
 
 生成AIを用いて自動化を進める環境であっても、各テスト種別の役割分担は変わらない。E2Eテストの特性と数理的限界を把握した上で、適切なアーキテクチャ設計とテストの組み合わせを選択することが肝要である。
+
+## 参考文献
+
+### E2Eテストの定義・正当性と妥当性
+- Boehm, B. W. "Verifying and Validating Software Requirements and Design Specifications." *IEEE Software*, 1(1), 1984.
+
+### 活性・安全性と CSP
+- Hoare, C. A. R. *Communicating Sequential Processes*. Prentice Hall, 1985.
+- Roscoe, A. W. *Understanding Concurrent Systems*. Springer, 2010.
+- Alpern, B. and Schneider, F. B. "Defining Liveness." *Information Processing Letters*, 21(4), pp. 181–185, 1985.
+- Alpern, B. and Schneider, F. B. "Recognizing Safety and Liveness." *Distributed Computing*, 2(3), pp. 117–126, 1987.
+
+### 仕様に基づくテスト理論
+- Cavalcanti, A. and Gaudel, M.-C. "Testing for Refinement in CSP." *ICFEM 2007*, LNCS 4789, pp. 151–170, Springer, 2007.
+- Tretmans, J. "Model Based Testing with Labelled Transition Systems." *Formal Methods and Testing*, LNCS 4949, pp. 1–38, Springer, 2008.
+
+### 結合バグと契約
+- Myers, G. J., Sandler, C., and Badgett, T. *The Art of Software Testing*, 3rd ed. Wiley, 2011.（初版 1979）
+- Meyer, B. "Applying 'Design by Contract'." *IEEE Computer*, 25(10), pp. 40–51, 1992.
+
+### E2Eテストのコストと不安定性
+- Wacker, M. "Just Say No to More End-to-End Tests." Google Testing Blog, 2015. https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html
+- Micco, J. "Flaky Tests at Google and How We Mitigate Them." Google Testing Blog, 2016. https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html
+- Cohn, M. *Succeeding with Agile: Software Development Using Scrum*. Addison-Wesley, 2009.
+- Fowler, M. "TestPyramid." martinfowler.com, 2012. https://martinfowler.com/bliki/TestPyramid.html
+- Feathers, M. *Working Effectively with Legacy Code*. Prentice Hall, 2004.
+
+### テスト技法の分類
+- ISTQB. *Certified Tester Foundation Level Syllabus*, v4.0, 2023.
+- ISTQB. *Standard Glossary of Terms Used in Software Testing*. https://glossary.istqb.org/
+
+### 実装パターン
+- Fowler, M. "PageObject." martinfowler.com, 2013. https://martinfowler.com/bliki/PageObject.html
+- Palmer, A., Marcano, A., Molak, J., and Smart, J. F. "Beyond Page Objects: Next Generation Test Automation with Serenity and the Screenplay Pattern." InfoQ, 2016. https://www.infoq.com/articles/Beyond-Page-Objects-Test-Automation-Serenity-Screenplay
