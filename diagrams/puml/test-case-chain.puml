@@ -1,0 +1,22 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+skinparam roundCorner 8
+left to right direction
+
+rectangle "初期状態" as Init
+rectangle "テストケース A\n（ログイン処理）" as CaseA
+rectangle "テストケース B\n（プロフィールの編集）" as CaseB
+rectangle "テストケース C\n（退会処理）" as CaseC
+
+Init --> CaseA
+CaseA --> CaseB : 成功時のみ継続
+CaseB --> CaseC : 成功時のみ継続
+
+rectangle "後続テストをスキップ" as SkipB
+rectangle "後続テストをスキップ" as SkipC
+
+CaseA ..> SkipB : 失敗時
+CaseB ..> SkipC : 失敗時
+@enduml

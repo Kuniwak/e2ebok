@@ -1,0 +1,29 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+skinparam roundCorner 8
+left to right direction
+
+rectangle "コンポーネント A（N分岐）" as CompA {
+  rectangle "パス 1" as A1
+  rectangle "パス 2" as A2
+  rectangle "..." as Ad
+  rectangle "パス N" as An
+  A1 -[hidden]down-> A2
+  A2 -[hidden]down-> Ad
+  Ad -[hidden]down-> An
+}
+
+rectangle "コンポーネント B（M分岐）" as CompB {
+  rectangle "パス 1" as B1
+  rectangle "パス 2" as B2
+  rectangle "..." as Bd
+  rectangle "パス M" as Bm
+  B1 -[hidden]down-> B2
+  B2 -[hidden]down-> Bd
+  Bd -[hidden]down-> Bm
+}
+
+CompA --> CompB : 直列結合\n（組み合わせ爆発: N × M）
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+
+start
+:E2Eテスト戦略の選定;
+
+if (状態遷移モデルを用意できるか？) then (Yes)
+  :<b>【推奨】</b>\nグラフベース ＋ 高価値シナリオの例ベース;
+else (No)
+  if (過去の欠陥統計が蓄積されているか？) then (Yes)
+    :<b>【次善】</b>\nエラー推測ベース ＋ 高価値シナリオの例ベース;
+  else (No)
+    :<b>【簡易】</b>\nモンキーベース ＋ 高価値シナリオの例ベース;
+  endif
+endif
+
+if (使用性の検証が必要？) then (Yes)
+  :<b>ペルソナベースを追加</b>;
+else (No)
+endif
+
+stop
+@enduml

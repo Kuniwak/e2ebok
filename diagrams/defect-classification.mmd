@@ -1,0 +1,16 @@
+graph TD
+    Defect["E2Eテストで検知可能な欠陥"]
+    Correctness["正当性違反"]
+    Validity["妥当性違反"]
+    Defect --> Correctness
+    Defect --> Validity
+
+    Liveness["活性違反<br/>（できるはずの操作ができない）"]
+    Safety["安全性違反<br/>（できてはならない操作ができる）"]
+    Correctness --> Liveness
+    Correctness --> Safety
+
+    Performance["性能劣化<br/>（許容時間を超過する）"]
+    Usability["低使用性<br/>（認知や操作の負荷が高い）"]
+    Validity --> Performance
+    Validity --> Usability

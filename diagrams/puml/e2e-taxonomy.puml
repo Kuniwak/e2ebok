@@ -1,0 +1,29 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+skinparam roundCorner 8
+top to bottom direction
+
+rectangle "E2Eテストの分類体系" as Root
+
+rectangle "ルールベース\n（仕様・モデルに従う）" as RuleBased
+rectangle "非ルールベース\n（経験・目的に従う）" as NonRuleBased
+
+Root --> RuleBased
+Root --> NonRuleBased
+
+rectangle "例ベース\n（Example-based）\n入力: イベント列" as Example
+rectangle "グラフベース[^独自用語]\n（Graph-based）\n入力: 状態遷移モデル" as Graph
+rectangle "モンキーベース[^独自用語]\n（Monkey-based）\n入力: 実装のみ" as Monkey
+
+RuleBased --> Example
+RuleBased --> Graph
+RuleBased --> Monkey
+
+rectangle "ペルソナベース[^独自用語]\n（Persona-based）\n入力: ペルソナとゴール" as Persona
+rectangle "エラー推測ベース\n（Error Guessing-based）\n入力: 過去の欠陥統計" as ErrorGuessing
+
+NonRuleBased --> Persona
+NonRuleBased --> ErrorGuessing
+@enduml

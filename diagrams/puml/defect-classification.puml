@@ -1,0 +1,27 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+skinparam roundCorner 8
+top to bottom direction
+
+rectangle "E2Eテストで検知可能な欠陥" as Root
+
+rectangle "正当性違反" as Correctness
+rectangle "妥当性違反" as Validity
+
+Root --> Correctness
+Root --> Validity
+
+rectangle "活性違反\n（できるはずの操作ができない）" as Liveness
+rectangle "安全性違反\n（できてはならない操作ができる）" as Safety
+
+Correctness --> Liveness
+Correctness --> Safety
+
+rectangle "性能劣化\n（許容時間を超過する）" as Performance
+rectangle "低使用性\n（認知や操作の負荷が高い）" as Usability
+
+Validity --> Performance
+Validity --> Usability
+@enduml

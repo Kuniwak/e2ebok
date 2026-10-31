@@ -84,24 +84,7 @@ UI層を「状態（データ）を入力として受け取り、描画結果を
 
 E2Eテストが検出できる欠陥は、仕様に対する適合性を問う「正当性違反」と、利用価値や運用性を問う「妥当性違反」に大別できます。
 
-```mermaid
-graph TD
-    Defect["E2Eテストで検知可能な欠陥"]
-    Correctness["正当性違反"]
-    Validity["妥当性違反"]
-    Defect --> Correctness
-    Defect --> Validity
-
-    Liveness["活性違反<br/>（できるはずの操作ができない）"]
-    Safety["安全性違反<br/>（できてはならない操作ができる）"]
-    Correctness --> Liveness
-    Correctness --> Safety
-
-    Performance["性能劣化<br/>（許容時間を超過する）"]
-    Usability["低使用性<br/>（認知や操作の負荷が高い）"]
-    Validity --> Performance
-    Validity --> Usability
-```
+![E2Eテストで検知可能な欠陥](images/defect-classification.png)
 
 ### 正当性違反（Correctness Violation）
 
@@ -137,12 +120,7 @@ E2Eテストを導入する動機は、単体テストでは原理的に代替�
 
 たとえば、3辺の長さから三角形の形状（正三角形、二等辺三角形、不等辺三角形）を判定するシステムを考えてみます。このシステムはバリデーションコンポーネントと分類コンポーネントの2つで構成されているとします。
 
-```mermaid
-flowchart LR
-    Input["入力文字列<br/>'5, 1, 1'"] --> Val["バリデーション<br/>コンポーネント"]
-    Val -- "自然数の組<br/>(5, 1, 1)" --> Cls["分類<br/>コンポーネント"]
-    Cls --> Out["二等辺三角形（誤判定）"]
-```
+![三角形分類システムの結合バグ](images/triangle-pipeline.png)
 
 1. **バリデーションコンポーネントの仕様**：「入力文字列の3要素が数字の並びとして解釈可能であれば、10進数表記として解釈し3つの自然数の組を出力する」。この仕様に基づく単体テストはすべて通過する。
 2. **分類コンポーネントの仕様**：「渡された3つの自然数が三角形の成立条件（任意の2辺の和が他の1辺より大きい）を満たし、かつ昇順に整列していることを前提として、三角形の種類を出力する」。前提を満たす入力に対する単体テストはすべて通過する。
@@ -204,22 +182,7 @@ flowchart LR
 
 $N$ 通りの分岐を持つコンポーネント A と、$M$ 通りの分岐を持つコンポーネント B が直列に結合されている構成を考えてみます。
 
-```mermaid
-flowchart LR
-    subgraph ComponentA["コンポーネント A（N分岐）"]
-        A1["パス 1"]
-        A2["パス 2"]
-        Ad["..."]
-        An["パス N"]
-    end
-    subgraph ComponentB["コンポーネント B（M分岐）"]
-        B1["パス 1"]
-        B2["パス 2"]
-        Bd["..."]
-        Bm["パス M"]
-    end
-    ComponentA --> ComponentB
-```
+![コンポーネントの直列結合における分岐](images/component-combination.png)
 
 - **単体テストで各コンポーネント内の組み合わせを網羅するために必要なテストケース数**：
   $$N + M$$
@@ -277,26 +240,7 @@ ECサイトの決済システムにおいて、従来の「通常チェックア
 
 E2Eテストは入力と仕組みによって分類できます。すべての分類手法において手動実行と自動実行の双方が存在します。
 
-```mermaid
-graph TD
-    Category["E2Eテストの分類体系"]
-    RuleBased["ルールベース"]
-    NonRuleBased["非ルールベース"]
-    Category --> RuleBased
-    Category --> NonRuleBased
-
-    Example["例ベース<br/>（Example-based）"]
-    Graph["グラフベース<br/>（Graph-based）"]
-    Monkey["モンキーベース<br/>（Monkey-based）"]
-    RuleBased --> Example
-    RuleBased --> Graph
-    RuleBased --> Monkey
-
-    Persona["ペルソナベース<br/>（Persona-based）"]
-    ErrorGuessing["エラー推測ベース<br/>（Error Guessing-based）"]
-    NonRuleBased --> Persona
-    NonRuleBased --> ErrorGuessing
-```
+![E2Eテストの分類体系](images/e2e-taxonomy.png)
 
 ### ルールベースの手法
 
@@ -349,20 +293,7 @@ graph TD
 
 開発現場のリソースと前提条件に応じて、採用すべきテスト手法の組み合わせは異なります。
 
-```mermaid
-flowchart TD
-    Start["E2Eテスト戦略の選定"] --> Cond1{"状態遷移モデルを<br/>用意できるか？"}
-    
-    Cond1 -- "Yes" --> StratA["【推奨】<br/>グラフベース ＋ 高価値シナリオの例ベース"]
-    Cond1 -- "No" --> Cond2{"過去の欠陥統計が<br/>蓄積されているか？"}
-    
-    Cond2 -- "Yes" --> StratB["【次善】<br/>エラー推測ベース ＋ 高価値シナリオの例ベース"]
-    Cond2 -- "No" --> StratC["【簡易】<br/>モンキーベース ＋ 高価値シナリオの例ベース"]
-    
-    StratA -. "使用性の検証が必要" .-> AddPersona["ペルソナベースを追加"]
-    StratB -. "使用性の検証が必要" .-> AddPersona
-    StratC -. "使用性の検証が必要" .-> AddPersona
-```
+![E2Eテスト戦略の選定フロー](images/strategy-selection.png)
 
 ### 推奨：グラフベースと高価値シナリオの例ベースの併用
 
@@ -483,12 +414,7 @@ const navigateToSettings = compose(login, openSettings);
 
 テストケース連鎖パターンでは、「テストケースAが成功した場合に限り、Aの終了時状態をそのまま引き継いでテストケースBを開始する」という依存関係の連鎖をテストランナーに定義します。
 
-```mermaid
-flowchart TD
-    Init["初期状態"] --> CaseA["テストケース A<br/>（ログイン処理）"]
-    CaseA -- "成功時のみ継続" --> CaseB["テストケース B<br/>（プロフィールの編集）"]
-    CaseB -- "成功時のみ継続" --> CaseC["テストケース C<br/>（退会処理）"]
-```
+![テストケース連鎖パターン](images/test-case-chain.png)
 
 テストランナーは宣言されたテストケース間の依存グラフを解析し、イベント列集合の接頭辞木（Trie）を走査するように最適な実行計画を自動生成します[^prefix_tree_execution]。先行テストが失敗した場合は、後続の依存テストを自動的に「スキップ（Skipped）」としてマークすることで、無駄な失敗試行を排除しつつレポートの正確性を維持します。
 

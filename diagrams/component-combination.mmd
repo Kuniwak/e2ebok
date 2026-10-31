@@ -1,0 +1,14 @@
+flowchart LR
+    subgraph ComponentA["コンポーネント A（N分岐）"]
+        A1["パス 1"]
+        A2["パス 2"]
+        Ad["..."]
+        An["パス N"]
+    end
+    subgraph ComponentB["コンポーネント B（M分岐）"]
+        B1["パス 1"]
+        B2["パス 2"]
+        Bd["..."]
+        Bm["パス M"]
+    end
+    ComponentA --> ComponentB

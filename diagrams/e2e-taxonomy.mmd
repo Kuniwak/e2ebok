@@ -1,0 +1,18 @@
+graph TD
+    Category["E2Eテストの分類体系"]
+    RuleBased["ルールベース"]
+    NonRuleBased["非ルールベース"]
+    Category --> RuleBased
+    Category --> NonRuleBased
+
+    Example["例ベース<br/>（Example-based）"]
+    Graph["グラフベース<br/>（Graph-based）"]
+    Monkey["モンキーベース<br/>（Monkey-based）"]
+    RuleBased --> Example
+    RuleBased --> Graph
+    RuleBased --> Monkey
+
+    Persona["ペルソナベース<br/>（Persona-based）"]
+    ErrorGuessing["エラー推測ベース<br/>（Error Guessing-based）"]
+    NonRuleBased --> Persona
+    NonRuleBased --> ErrorGuessing

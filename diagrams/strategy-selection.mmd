@@ -1,0 +1,12 @@
+flowchart TD
+    Start["E2Eテスト戦略の選定"] --> Cond1{"状態遷移モデルを<br/>用意できるか？"}
+    
+    Cond1 -- "Yes" --> StratA["【推奨】<br/>グラフベース ＋ 高価値シナリオの例ベース"]
+    Cond1 -- "No" --> Cond2{"過去の欠陥統計が<br/>蓄積されているか？"}
+    
+    Cond2 -- "Yes" --> StratB["【次善】<br/>エラー推測ベース ＋ 高価値シナリオの例ベース"]
+    Cond2 -- "No" --> StratC["【簡易】<br/>モンキーベース ＋ 高価値シナリオの例ベース"]
+    
+    StratA -. "使用性の検証が必要" .-> AddPersona["ペルソナベースを追加"]
+    StratB -. "使用性の検証が必要" .-> AddPersona
+    StratC -. "使用性の検証が必要" .-> AddPersona
