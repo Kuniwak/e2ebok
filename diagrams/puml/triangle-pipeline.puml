@@ -5,7 +5,7 @@ skinparam defaultFontName sans-serif
 skinparam roundCorner 8
 left to right direction
 
-rectangle "入力文字列\n<b>\"5, 1, 1\"</b>" as Input
+rectangle "入力文字列\n<b>'5, 1, 1'</b>" as Input
 rectangle "バリデーション\nコンポーネント" as Val
 rectangle "分類\nコンポーネント" as Cls
 rectangle "<b>二等辺三角形</b>\n（誤判定）" as Out
