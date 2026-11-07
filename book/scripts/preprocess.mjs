@@ -3,6 +3,7 @@
 // - PlantUML のコードブロックを SVG に描画してインラインで埋め込む
 // - 脚注を紙面下部に出すため、インラインの <span class="footnote"> に展開する
 // - 画像ディレクトリとフォントをコピーする
+// - edition.json から扉と奥付を作る
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -15,7 +16,6 @@ const buildDir = join(bookDir, "build");
 rmSync(buildDir, { recursive: true, force: true });
 mkdirSync(join(buildDir, "images"), { recursive: true });
 cpSync(join(rootDir, "images"), join(buildDir, "images"), { recursive: true });
-cpSync(join(bookDir, "title.md"), join(buildDir, "title.md"));
 // フォントは scripts/fetch-fonts.mjs が fonts/ に取得したものを使う
 cpSync(join(bookDir, "fonts"), join(buildDir, "fonts"), { recursive: true });
 
@@ -135,6 +135,63 @@ md = md.replace(
 for (const k of unknown) console.warn(`warning: 文献 [${k}] が参考文献リストにありません`);
 
 writeFileSync(join(buildDir, "blog.md"), md);
+
+// 5. 扉と奥付を edition.json から作る
+const edition = JSON.parse(readFileSync(join(bookDir, "edition.json"), "utf8"));
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const jaDate = (iso) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${y}年${m}月${d}日`;
+};
+// どの原稿から作ったかを追えるよう、コミットを記す（CI では GITHUB_SHA、手元では git から取る）
+const commit = (() => {
+  const git = (...args) =>
+    execFileSync("git", args, { cwd: rootDir, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+  try {
+    const sha = (process.env.GITHUB_SHA ?? git("rev-parse", "HEAD")).slice(0, 7);
+    // 手元で未コミットの変更（ビルド成果物を除く）があれば印を付ける
+    const dirty = !process.env.GITHUB_SHA && git("status", "--porcelain", "--", ".", ":!book/build", ":!book/dist") !== "";
+    return dirty ? `${sha}（未コミットの変更あり）` : sha;
+  } catch {
+    return "不明";
+  }
+})();
+const firstYear = edition.editions[0].date.slice(0, 4);
+
+writeFileSync(
+  join(buildDir, "title.md"),
+  `<div class="titlepage">
+
+<p class="book-title">${esc(edition.title)}</p>
+
+<p class="book-author">${esc(edition.author)}</p>
+
+</div>
+`,
+);
+writeFileSync(
+  join(buildDir, "colophon.md"),
+  `<section class="colophon">
+
+<p class="colophon-title">${esc(edition.title)}</p>
+
+<table class="colophon-history">
+${edition.editions
+  .map((e) => `<tr><td>${jaDate(e.date)}</td><td>${esc(e.edition)}第${e.printing}刷発行</td></tr>`)
+  .join("\n")}
+</table>
+
+<table class="colophon-info">
+<tr><th>著者</th><td>${esc(edition.author)}</td></tr>
+<tr><th>ビルド</th><td><code>${esc(commit)}</code></td></tr>
+</table>
+
+<p class="colophon-copyright">© ${firstYear} ${esc(edition.author)}</p>
+
+</section>
+`,
+);
+const latest = edition.editions.at(-1);
 console.log(
-  `preprocess: 図 ${fig} 点、脚注 ${used.size} 件、文献引用 ${citations} 件（文献 ${bibKeys.size} 件）を変換しました`,
+  `preprocess: ${latest.edition}第${latest.printing}刷（${commit}）、図 ${fig} 点、脚注 ${used.size} 件、文献引用 ${citations} 件（文献 ${bibKeys.size} 件）を変換しました`,
 );

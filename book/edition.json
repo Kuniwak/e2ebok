@@ -1,0 +1,8 @@
+{
+  "$comment": "書名・著者・版の履歴。扉と奥付と PDF のメタデータはここから作る。刷や版を重ねたら editions の末尾に追加する（奥付には全履歴を載せる）。",
+  "title": "E2Eテスト大全",
+  "author": "Kuniwak",
+  "editions": [
+    { "edition": "初版", "printing": 1, "date": "2026-11-07" }
+  ]
+}
