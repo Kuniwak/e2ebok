@@ -11,7 +11,7 @@
 :root {
   --font-serif: "Book Latin", "Book Serif", serif;
   --font-sans: "Book Sans", sans-serif;
-  --font-mono: "Book Mono", monospace;
+  --font-mono: "Book Mono Latin", "Book Mono", monospace;
   --font-math: "Book Math", math;
   --ink: #000;
   --ink-sub: #555;

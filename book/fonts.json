@@ -2,6 +2,11 @@
   "$comment": "取得するフォントと SHA-256。URL にはコミットを含め、版を固定する。すべて SIL Open Font License 1.1。",
   "fonts": [
     {
+      "url": "https://raw.githubusercontent.com/google/fonts/823468bd7825152bce2b8fd2cf740432ad2fce8d/ofl/ibmplexmono/IBMPlexMono-Regular.ttf",
+      "file": "IBMPlexMono-Regular.ttf",
+      "sha256": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46"
+    },
+    {
       "url": "https://raw.githubusercontent.com/google/fonts/823468bd7825152bce2b8fd2cf740432ad2fce8d/ofl/bizudgothic/BIZUDGothic-Regular.ttf",
       "file": "BIZUDGothic-Regular.ttf",
       "sha256": "709fcd41e3209fb765da750472f55ccdf925653e9fa7e1eb007cb65c8f749c75"

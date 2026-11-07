@@ -2,5 +2,7 @@
  * どちらも可変フォント。欧文は各書体に含まれるプロポーショナルな字形をそのまま使う。 */
 @font-face { font-family: "Book Serif"; src: url("../fonts/NotoSerifJP-VF.ttf"); font-weight: 200 900; }
 @font-face { font-family: "Book Sans"; src: url("../fonts/NotoSansJP-VF.ttf"); font-weight: 100 900; }
-/* コードは等幅が必要なので BIZ UD ゴシックを使う */
+/* コード: 欧文は IBM Plex Mono、和文（コメントなど）は BIZ UD ゴシック。
+ * BIZ UD ゴシックの半角欧文は和文に混ぜる前提の細長い字形で、コードには向かないため欧文だけ差し替える。 */
+@font-face { font-family: "Book Mono Latin"; src: url("../fonts/IBMPlexMono-Regular.ttf"); }
 @font-face { font-family: "Book Mono"; src: url("../fonts/BIZUDGothic-Regular.ttf"); }
