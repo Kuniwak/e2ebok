@@ -1,5 +1,9 @@
 // @ts-check
+import { readFileSync } from "node:fs";
 import { defineConfig } from "@vivliostyle/cli";
+
+// 書名・著者は edition.json から読む（扉・奥付と同じ情報源）
+const edition = JSON.parse(readFileSync(new URL("./edition.json", import.meta.url), "utf8"));
 
 // BOOK_TARGET=print のときは入稿用（見開き・右起こし・トンボと塗り足し）を出力する。
 // 入稿用の差分は、紙面が theme/print.css、文字のアウトライン化が scripts/outline.mjs にある。
@@ -24,8 +28,8 @@ const theme = [
 ];
 
 export default defineConfig({
-  title: "E2Eテスト大全",
-  author: "Kuniwak",
+  title: edition.title,
+  author: edition.author,
   language: "ja",
   size: "JIS-B5",
   theme,
@@ -34,6 +38,7 @@ export default defineConfig({
     "title.md",
     { rel: "contents" },
     "blog.md",
+    "colophon.md",
   ],
   toc: {
     title: "目次",

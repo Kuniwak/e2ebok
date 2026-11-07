@@ -67,9 +67,6 @@ html {
   widows: 2;
 }
 
-body {
-  string-set: book-title "E2Eテスト大全";
-}
 
 p {
   margin: 0;
@@ -295,6 +292,7 @@ nav li a::after {
 }
 .titlepage p { text-indent: 0; }
 .book-title {
+  string-set: book-title content(); /* 柱に出す書名 */
   font-family: var(--font-sans);
   font-size: 28pt;
   font-weight: bold;
@@ -334,4 +332,51 @@ math[display="block"] {
 
 a.cite {
   color: #1f4e8c;
+}
+
+/* ---- 奥付 ---- */
+
+/* 奥付のページには柱もノンブルも出さない */
+@page colophon {
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+.colophon {
+  page: colophon;
+  break-before: page;
+  padding-block-start: 120mm;
+  font-family: var(--font-sans);
+  font-size: 8.5pt;
+  line-height: 1.7;
+}
+.colophon p { text-indent: 0; }
+.colophon-title {
+  font-size: 12pt;
+  font-weight: bold;
+  padding-block-end: 2mm;
+  margin-block-end: 3mm;
+  border-block-end: 0.6pt solid var(--ink);
+}
+.colophon table {
+  width: auto;
+  margin-block: 0 3mm;
+  font-size: inherit;
+}
+.colophon :is(th, td) {
+  border: none;
+  background: none;
+  padding: 0 4mm 0 0;
+  font-weight: normal;
+  text-align: start;
+  width: auto;
+}
+.colophon-history {
+  padding-block-end: 3mm;
+}
+.colophon-copyright {
+  margin-block-start: 3mm;
+  padding-block-start: 2mm;
+  border-block-start: 0.6pt solid var(--ink);
 }
