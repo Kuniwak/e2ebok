@@ -1,0 +1,6 @@
+/* 書体の組み合わせ: 源ノ明朝・源ノ角ゴシック（Noto Serif JP / Noto Sans JP、BOOK_FONTS=noto）
+ * どちらも可変フォント。欧文は各書体に含まれるプロポーショナルな字形をそのまま使う。 */
+@font-face { font-family: "Book Serif"; src: url("../fonts/NotoSerifJP-VF.ttf"); font-weight: 200 900; }
+@font-face { font-family: "Book Sans"; src: url("../fonts/NotoSansJP-VF.ttf"); font-weight: 100 900; }
+/* コードは等幅が必要なので BIZ UD ゴシックを使う */
+@font-face { font-family: "Book Mono"; src: url("../fonts/BIZUDGothic-Regular.ttf"); }

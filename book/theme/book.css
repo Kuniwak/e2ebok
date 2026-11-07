@@ -1,0 +1,335 @@
+/* E2Eテスト大全 — JIS B5 書籍テーマ（画面用・入稿用共通） */
+
+/* ---- フォント ----
+ * 書体の実体（@font-face）は fonts-*.css にあり、BOOK_FONTS で切り替える。
+ * ここでは独自の書体名だけを参照する。数式用の Libertinus Math はどの組み合わせでも共通。 */
+
+@font-face { font-family: "Book Math"; src: url("../fonts/LibertinusMath-Regular.ttf"); }
+
+:root {
+  --font-serif: "Book Latin", "Book Serif", serif;
+  --font-sans: "Book Sans", sans-serif;
+  --font-mono: "Book Mono", monospace;
+  --font-math: "Book Math", math;
+  --ink: #000;
+  --ink-sub: #555;
+  --rule: #999;
+  --tint: #f0f0f0;
+}
+
+/* ---- ページ ---- */
+
+/* 画面用の既定値。入稿用の差分（見開きの余白、右起こし）は print.css にある */
+@page {
+  size: JIS-B5;
+  margin-block: 20mm 22mm;
+  margin-inline: 18.5mm;
+  font-family: var(--font-sans);
+  font-size: 8pt;
+  color: var(--ink-sub);
+}
+
+@page :left {
+  @top-left { content: string(book-title); }
+  @bottom-left { content: counter(page); }
+}
+
+@page :right {
+  @top-right { content: string(chapter); }
+  @bottom-right { content: counter(page); }
+}
+
+/* 扉・目次・章の先頭ページは柱を出さない */
+@page :first {
+  @top-left { content: none; }
+  @top-right { content: none; }
+}
+@page :blank {
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+/* ---- 本文 ---- */
+
+html {
+  font-family: var(--font-serif);
+  font-size: 9.5pt;
+  line-height: 1.8;
+  color: var(--ink);
+  text-align: justify;
+  text-spacing: auto;
+  hanging-punctuation: allow-end;
+  orphans: 2;
+  widows: 2;
+}
+
+body {
+  string-set: book-title "E2Eテスト大全";
+}
+
+p {
+  margin: 0;
+  text-indent: 1em;
+}
+p + p { margin-block-start: 0; }
+:is(h1, h2, h3, h4, blockquote, li, figure, td, th) p,
+li > p { text-indent: 0; }
+
+/* 章 */
+section.level1 {
+  break-before: page;
+}
+/* 見出し・扉・目次は仮名を詰めて（palt）締める。本文は字送りを揃えるため詰めない */
+h1, h2, h3, h4, .titlepage, nav#toc {
+  font-feature-settings: "palt";
+}
+
+h1 {
+  font-family: var(--font-sans);
+  font-size: 20pt;
+  line-height: 1.4;
+  font-weight: bold;
+  margin-block: 0 14mm;
+  padding-block-end: 3mm;
+  border-block-end: 0.6pt solid var(--ink);
+  string-set: chapter content();
+}
+
+h2 {
+  font-family: var(--font-sans);
+  font-size: 13pt;
+  line-height: 1.5;
+  margin-block: 2.2em 0.8em;
+  padding-inline-start: 3mm;
+  border-inline-start: 2pt solid var(--ink);
+  break-after: avoid;
+}
+
+h3 {
+  font-family: var(--font-sans);
+  font-size: 11pt;
+  margin-block: 1.8em 0.6em;
+  break-after: avoid;
+}
+
+h4 {
+  font-family: var(--font-sans);
+  font-size: 9.5pt;
+  margin-block: 1.4em 0.4em;
+  break-after: avoid;
+}
+
+strong {
+  font-family: var(--font-sans);
+  font-weight: bold;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul, ol {
+  margin-block: 0.6em;
+  padding-inline-start: 1.8em;
+}
+
+hr {
+  border: none;
+  border-block-start: 0.4pt solid var(--rule);
+  margin-block: 1.5em;
+}
+
+blockquote {
+  margin: 1em 0;
+  padding: 3mm 4mm;
+  background: var(--tint);
+  border-inline-start: 1.5pt solid var(--ink-sub);
+  font-size: 9pt;
+  break-inside: avoid;
+}
+
+/* ---- コード ---- */
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+pre {
+  margin-block: 1em;
+  padding: 3mm 4mm;
+  border: 0.4pt solid var(--rule);
+  background: var(--tint);
+  font-size: 7.8pt;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+pre code { font-size: 1em; }
+
+/* ---- 図表 ---- */
+
+figure, p:has(> img:only-child) {
+  margin-block: 1.2em;
+  text-align: center;
+  text-indent: 0;
+  break-inside: avoid;
+}
+img {
+  max-width: 100%;
+  max-height: 100mm;
+}
+figure.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* PlantUML は文字幅を textLength で固定しているので、書体を差し替えても枠からはみ出さない */
+figure.diagram svg text {
+  font-family: var(--font-sans);
+}
+figcaption {
+  font-family: var(--font-sans);
+  font-size: 8pt;
+  margin-block-start: 0.5em;
+}
+
+table {
+  width: 100%;
+  margin-block: 1em;
+  border-collapse: collapse;
+  font-size: 8pt;
+  line-height: 1.55;
+  text-align: start;
+}
+th, td {
+  padding: 1.5mm 2mm;
+  border: 0.4pt solid var(--rule);
+  vertical-align: top;
+}
+th {
+  font-family: var(--font-sans);
+  background: var(--tint);
+}
+thead { display: table-header-group; }
+:is(th, td):first-child { width: 7.5em; }
+tr { break-inside: avoid; }
+
+/* ---- 脚注（紙面下部） ---- */
+
+.footnote {
+  float: footnote;
+  font-size: 7.5pt;
+  line-height: 1.6;
+  text-indent: 0;
+  text-align: justify;
+}
+.footnote::footnote-call {
+  content: counter(footnote);
+  font-size: 0.65em;
+  vertical-align: super;
+  line-height: 0;
+}
+.footnote::footnote-marker {
+  content: counter(footnote) ". ";
+}
+@page {
+  @footnote {
+    border-block-start: 0.4pt solid var(--rule);
+    padding-block-start: 2mm;
+    margin-block-start: 4mm;
+  }
+}
+
+/* ---- 目次 ---- */
+
+/* 目次文書の書名見出しは扉と重複するので隠す */
+body:has(> nav#toc) > h1 { display: none; }
+nav#toc {
+  break-before: page;
+}
+nav#toc h2 {
+  font-size: 20pt;
+  border: none;
+  padding: 0;
+  margin-block: 0 10mm;
+}
+/* 文書単位の項目（扉、本文ファイル名）は出さず、章・節だけを並べる */
+nav#toc > ol > li > a { display: none; }
+nav ol {
+  list-style: none;
+  padding-inline-start: 0;
+  font-family: var(--font-sans);
+}
+nav ol ol {
+  padding-inline-start: 1.5em;
+  font-family: var(--font-serif);
+}
+nav#toc > ol > li > ol > li > a {
+  font-weight: bold;
+  font-family: var(--font-sans);
+}
+nav#toc > ol > li > ol > li {
+  margin-block-start: 0.6em;
+}
+nav li a {
+  display: flex;
+}
+nav li a::after {
+  content: leader(".") target-counter(attr(href url), page);
+  margin-inline-start: auto;
+}
+
+/* ---- 扉 ---- */
+
+.titlepage {
+  break-after: page;
+  padding-block-start: 70mm;
+  text-align: center;
+}
+.titlepage p { text-indent: 0; }
+.book-title {
+  font-family: var(--font-sans);
+  font-size: 28pt;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+}
+.book-author {
+  font-family: var(--font-sans);
+  font-size: 12pt;
+  margin-block-start: 20mm;
+}
+
+/* ---- 参考文献 ---- */
+
+section:has(> h1#参考文献) ul {
+  list-style: none;
+  padding-inline-start: 0;
+}
+section:has(> h1#参考文献) li {
+  padding-inline-start: 1.5em;
+  text-indent: -1.5em;
+  text-align: start;
+  overflow-wrap: anywhere;
+  font-size: 8.5pt;
+  margin-block-end: 0.3em;
+}
+
+/* ---- 数式（VFM が MathML に変換） ---- */
+
+math {
+  font-family: var(--font-math);
+}
+math[display="block"] {
+  margin-block: 0.8em;
+}
+
+/* ---- 文献引用（参考文献リストへのリンク） ---- */
+
+a.cite {
+  color: #1f4e8c;
+}

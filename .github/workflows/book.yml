@@ -1,0 +1,79 @@
+name: Book PDF
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - blog.md
+      - images/**
+      - book/**
+      - .github/workflows/book.yml
+  pull_request:
+    paths:
+      - blog.md
+      - images/**
+      - book/**
+      - .github/workflows/book.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: book
+    env:
+      PLANTUML_VERSION: 1.2026.9
+      PLANTUML_SHA256: aa4a1d06f8911c4b842beff4828dd955be431692b631a312d04c0e9fab9581de
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: book/.node-version
+          cache: npm
+          cache-dependency-path: book/package-lock.json
+
+      # PlantUML は jar を版とハッシュで固定して使う（配置は smetana なので Graphviz は不要）
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install PlantUML
+        run: |
+          jar="$RUNNER_TEMP/plantuml-$PLANTUML_VERSION.jar"
+          curl -fsSL -o "$jar" "https://github.com/plantuml/plantuml/releases/download/v$PLANTUML_VERSION/plantuml-$PLANTUML_VERSION.jar"
+          echo "$PLANTUML_SHA256  $jar" | sha256sum -c -
+          echo "PLANTUML_JAR=$jar" >> "$GITHUB_ENV"
+
+      # 入稿用 PDF の文字のアウトライン化（scripts/outline.mjs）に使う
+      - name: Install Ghostscript and Poppler
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ghostscript poppler-utils
+
+      - uses: actions/cache@v4
+        with:
+          path: book/fonts
+          key: fonts-${{ hashFiles('book/fonts.json') }}
+
+      # Vivliostyle CLI が版を固定して取得するヘッドレス Chrome
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/vivliostyle
+          key: vivliostyle-browser-${{ runner.os }}-${{ hashFiles('book/package-lock.json') }}
+
+      # Ubuntu 24.04 の AppArmor 制限で Chrome のサンドボックスが起動できない場合への対処
+      - name: Allow unprivileged user namespaces for Chrome
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm run build:print
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2ebok-pdf
+          path: book/dist/*.pdf
+          if-no-files-found: error

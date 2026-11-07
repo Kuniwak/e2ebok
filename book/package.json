@@ -1,0 +1,15 @@
+{
+  "name": "e2ebok-book",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fonts": "node scripts/fetch-fonts.mjs",
+    "preprocess": "node scripts/fetch-fonts.mjs && node scripts/preprocess.mjs",
+    "build": "npm run preprocess && vivliostyle build",
+    "build:print": "npm run preprocess && BOOK_TARGET=print vivliostyle build && node scripts/outline.mjs dist/tmp/e2ebok-print-text.pdf dist/e2ebok-print.pdf",
+    "preview": "npm run preprocess && vivliostyle preview"
+  },
+  "devDependencies": {
+    "@vivliostyle/cli": "11.4.0"
+  }
+}

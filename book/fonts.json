@@ -1,0 +1,24 @@
+{
+  "source": "https://github.com/google/fonts (SIL Open Font License 1.1)",
+  "commit": "823468bd7825152bce2b8fd2cf740432ad2fce8d",
+  "fonts": [
+    {
+      "path": "ofl/bizudgothic/BIZUDGothic-Regular.ttf",
+      "sha256": "709fcd41e3209fb765da750472f55ccdf925653e9fa7e1eb007cb65c8f749c75"
+    },
+    {
+      "path": "ofl/libertinusmath/LibertinusMath-Regular.ttf",
+      "sha256": "6eaebb1260c45328a49299a614eb20cee6d0b5c2fbb0d48314def159e0715318"
+    },
+    {
+      "path": "ofl/notoserifjp/NotoSerifJP[wght].ttf",
+      "sha256": "2fd527ba12b6a44ec30d796d633360da0aeba6c5d4af1304ce12bb4dc15a7dfc",
+      "file": "NotoSerifJP-VF.ttf"
+    },
+    {
+      "path": "ofl/notosansjp/NotoSansJP[wght].ttf",
+      "sha256": "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f",
+      "file": "NotoSansJP-VF.ttf"
+    }
+  ]
+}
