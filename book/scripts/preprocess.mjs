@@ -3,7 +3,7 @@
 // - PlantUML のコードブロックを SVG に描画してインラインで埋め込む
 // - 脚注を紙面下部に出すため、インラインの <span class="footnote"> に展開する
 // - 画像ディレクトリとフォントをコピーする
-// - edition.json から扉と奥付を作る
+// - edition.json と git のタグ（v<版>.<刷>）から扉と奥付を作る
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -136,27 +136,47 @@ for (const k of unknown) console.warn(`warning: 文献 [${k}] が参考文献リ
 
 writeFileSync(join(buildDir, "blog.md"), md);
 
-// 5. 扉と奥付を edition.json から作る
+// 5. 扉と奥付を作る。書名・著者は edition.json から、版の履歴は git のタグから取る。
+//    タグ v<版>.<刷>（例: v1.1 = 初版第1刷、v1.2 = 初版第2刷、v2.1 = 第2版第1刷）を打ったコミットが
+//    その版の原稿で、タグの日付が発行日になる。奥付には HEAD までに打たれたタグをすべて載せる。
 const edition = JSON.parse(readFileSync(join(bookDir, "edition.json"), "utf8"));
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const jaDate = (iso) => {
   const [y, m, d] = iso.split("-").map(Number);
   return `${y}年${m}月${d}日`;
 };
-// どの原稿から作ったかを追えるよう、コミットを記す（CI では GITHUB_SHA、手元では git から取る）
-const commit = (() => {
-  const git = (...args) =>
-    execFileSync("git", args, { cwd: rootDir, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
-  try {
-    const sha = (process.env.GITHUB_SHA ?? git("rev-parse", "HEAD")).slice(0, 7);
-    // 手元で未コミットの変更（ビルド成果物を除く）があれば印を付ける
-    const dirty = !process.env.GITHUB_SHA && git("status", "--porcelain", "--", ".", ":!book/build", ":!book/dist") !== "";
-    return dirty ? `${sha}（未コミットの変更あり）` : sha;
-  } catch {
-    return "不明";
-  }
-})();
-const firstYear = edition.editions[0].date.slice(0, 4);
+const git = (...args) =>
+  execFileSync("git", args, { cwd: rootDir, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+const lines = (s) => s.split("\n").filter(Boolean);
+const TAG = /^v([1-9]\d*)\.([1-9]\d*)$/;
+const editionLabel = ({ edition: e, printing: p }) => `${e === 1 ? "初版" : `第${e}版`}第${p}刷`;
+const history = lines(
+  git("for-each-ref", "--merged=HEAD", "--format=%(refname:short) %(creatordate:short)", "refs/tags/v*"),
+)
+  .map((l) => l.split(" "))
+  .filter(([tag]) => TAG.test(tag))
+  .map(([tag, date]) => {
+    const [, e, p] = tag.match(TAG).map(Number);
+    return { tag, edition: e, printing: p, date };
+  })
+  .sort((a, b) => a.edition - b.edition || a.printing - b.printing);
+const sha = git("rev-parse", "--short=7", "HEAD");
+// 手元で未コミットの変更（ビルド成果物を除く）があれば印を付ける
+const dirty = git("status", "--porcelain", "--", ".", ":!book/build", ":!book/dist") !== "";
+const releaseTag = lines(git("tag", "--points-at", "HEAD")).filter((t) => TAG.test(t)).at(-1);
+const release = releaseTag && !dirty ? history.find((h) => h.tag === releaseTag) : undefined;
+// CI でタグから発行するときは、確かにそのタグの原稿から作っていることを確かめる
+if (process.env.BOOK_RELEASE_TAG && process.env.BOOK_RELEASE_TAG !== release?.tag) {
+  throw new Error(
+    `タグ ${process.env.BOOK_RELEASE_TAG} から発行しようとしましたが、HEAD はこのタグの原稿ではありません` +
+      `（タグは v<版>.<刷> の形、例: v1.2）。`,
+  );
+}
+// どの原稿から作ったかを追えるよう、コミットを記す。発行版でなければその旨も記す
+const commit = release ? sha : `${sha}（${dirty ? "未コミットの変更あり" : "未発行の原稿"}）`;
+const label = release ? editionLabel(release) : "未発行の原稿";
+const firstYear = (history[0]?.date ?? new Date().toISOString()).slice(0, 4);
+writeFileSync(join(buildDir, "edition-label.txt"), `${label}\n`);
 
 writeFileSync(
   join(buildDir, "title.md"),
@@ -176,8 +196,8 @@ writeFileSync(
 <p class="colophon-title">${esc(edition.title)}</p>
 
 <table class="colophon-history">
-${edition.editions
-  .map((e) => `<tr><td>${jaDate(e.date)}</td><td>${esc(e.edition)}第${e.printing}刷発行</td></tr>`)
+${history
+  .map((h) => `<tr><td>${jaDate(h.date)}</td><td>${editionLabel(h)}発行</td></tr>`)
   .join("\n")}
 </table>
 
@@ -191,7 +211,6 @@ ${edition.editions
 </section>
 `,
 );
-const latest = edition.editions.at(-1);
 console.log(
-  `preprocess: ${latest.edition}第${latest.printing}刷（${commit}）、図 ${fig} 点、脚注 ${used.size} 件、文献引用 ${citations} 件（文献 ${bibKeys.size} 件）を変換しました`,
+  `preprocess: ${release ? `${label}（${sha}）` : commit}、図 ${fig} 点、脚注 ${used.size} 件、文献引用 ${citations} 件（文献 ${bibKeys.size} 件）を変換しました`,
 );
