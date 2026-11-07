@@ -1,0 +1,41 @@
+{
+  "$comment": "取得するフォントと SHA-256。URL にはコミットを含め、版を固定する。すべて SIL Open Font License 1.1。",
+  "fonts": [
+    {
+      "url": "https://raw.githubusercontent.com/google/fonts/823468bd7825152bce2b8fd2cf740432ad2fce8d/ofl/ibmplexmono/IBMPlexMono-Regular.ttf",
+      "file": "IBMPlexMono-Regular.ttf",
+      "sha256": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/google/fonts/823468bd7825152bce2b8fd2cf740432ad2fce8d/ofl/bizudgothic/BIZUDGothic-Regular.ttf",
+      "file": "BIZUDGothic-Regular.ttf",
+      "sha256": "709fcd41e3209fb765da750472f55ccdf925653e9fa7e1eb007cb65c8f749c75"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/google/fonts/823468bd7825152bce2b8fd2cf740432ad2fce8d/ofl/libertinusmath/LibertinusMath-Regular.ttf",
+      "file": "LibertinusMath-Regular.ttf",
+      "sha256": "6eaebb1260c45328a49299a614eb20cee6d0b5c2fbb0d48314def159e0715318"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/google/fonts/823468bd7825152bce2b8fd2cf740432ad2fce8d/ofl/notoserifjp/NotoSerifJP%5Bwght%5D.ttf",
+      "file": "NotoSerifJP-VF.ttf",
+      "sha256": "2fd527ba12b6a44ec30d796d633360da0aeba6c5d4af1304ce12bb4dc15a7dfc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/google/fonts/823468bd7825152bce2b8fd2cf740432ad2fce8d/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf",
+      "file": "NotoSansJP-VF.ttf",
+      "sha256": "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/165c01b46ea533872e002e0785ff17e44f6d97d8/Sans/SubsetOTF/JP/NotoSansJP-Regular.otf",
+      "file": "NotoSansJP-Regular.otf",
+      "sha256": "dff723ba59d57d136764a04b9b2d03205544f7cd785a711442d6d2d085ac5073",
+      "$comment": "PlantUML の図用。Java が文字幅を計る書体と紙面で描く書体を同じファイルにそろえる（可変フォントは Java で太さを選べないため静的版）"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/165c01b46ea533872e002e0785ff17e44f6d97d8/Sans/SubsetOTF/JP/NotoSansJP-Bold.otf",
+      "file": "NotoSansJP-Bold.otf",
+      "sha256": "1b0edfb500b73a4fa8a4fcaae1bbbd403994e08e73e3e0da37e70d3853f42c5f"
+    }
+  ]
+}

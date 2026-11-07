@@ -1,0 +1,29 @@
+/* 入稿用の差分（book.css の後に読み込む）
+ * - トンボと塗り足し 3mm を付ける
+ * - 見開きを前提に、ノド（綴じ側）を広く、小口を狭くする
+ * - 章・目次は右ページから始め、扉の裏は白にする */
+
+@page {
+  marks: crop cross;
+  bleed: 3mm;
+}
+
+@page :left {
+  margin-inline: 17mm 20mm; /* 小口 / ノド */
+}
+@page :right {
+  margin-inline: 20mm 17mm; /* ノド / 小口 */
+}
+
+section.level1,
+nav#toc {
+  break-before: right;
+}
+.titlepage {
+  break-after: right;
+}
+
+/* 紙では色の区別に意味がないので、引用リンクも本文と同じ黒にする */
+a.cite {
+  color: inherit;
+}
