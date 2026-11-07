@@ -2,9 +2,11 @@
 
 /* ---- フォント ----
  * 書体の実体（@font-face）は fonts-*.css にあり、BOOK_FONTS で切り替える。
- * ここでは独自の書体名だけを参照する。数式用の Libertinus Math はどの組み合わせでも共通。 */
+ * ここでは独自の書体名だけを参照する。数式用の Libertinus Math と図用の Diagram Sans はどの組み合わせでも共通。 */
 
 @font-face { font-family: "Book Math"; src: url("../fonts/LibertinusMath-Regular.ttf"); }
+@font-face { font-family: "Diagram Sans"; src: url("../fonts/NotoSansJP-Regular.otf"); font-weight: normal; }
+@font-face { font-family: "Diagram Sans"; src: url("../fonts/NotoSansJP-Bold.otf"); font-weight: bold; }
 
 :root {
   --font-serif: "Book Latin", "Book Serif", serif;
@@ -188,9 +190,9 @@ figure.diagram svg {
   width: 100%;
   height: auto;
 }
-/* PlantUML は文字幅を textLength で固定しているので、書体を差し替えても枠からはみ出さない */
+/* 図の文字は、PlantUML（Java）が幅を計ったのと同じフォントファイルで描く（scripts/preprocess.mjs 参照） */
 figure.diagram svg text {
-  font-family: var(--font-sans);
+  font-family: "Diagram Sans", var(--font-sans);
 }
 figcaption {
   font-family: var(--font-sans);

@@ -64,6 +64,14 @@ jobs:
           path: ~/.cache/vivliostyle
           key: vivliostyle-browser-${{ runner.os }}-${{ hashFiles('book/package-lock.json') }}
 
+      # PlantUML（Java）が図の文字幅を計る書体をインストールする（scripts/preprocess.mjs 参照）
+      - name: Install diagram fonts for PlantUML
+        run: |
+          node scripts/fetch-fonts.mjs
+          mkdir -p ~/.local/share/fonts
+          cp fonts/NotoSansJP-Regular.otf fonts/NotoSansJP-Bold.otf ~/.local/share/fonts/
+          fc-cache -f
+
       # Ubuntu 24.04 の AppArmor 制限で Chrome のサンドボックスが起動できない場合への対処
       - name: Allow unprivileged user namespaces for Chrome
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0

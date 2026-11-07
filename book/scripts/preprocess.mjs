@@ -28,19 +28,43 @@ md = md.replace(/^# 目次\n[\s\S]*?(?=^# )/m, "");
 //    <img> で参照すると SVG 内の文字がシステムフォントで描かれるため、
 //    インライン化して本文と同じ @font-face のフォントを CSS で当てる。
 //    PLANTUML_JAR が指定されていれば java -jar で、なければ plantuml コマンドで描画する。
-const plantuml = (src) => {
-  // 配置は PlantUML 内蔵の smetana で計算する（Graphviz の版に左右されない）
-  const args = ["-tsvg", "-pipe", "-charset", "UTF-8", "-Playout=smetana"];
-  const [cmd, cmdArgs] = process.env.PLANTUML_JAR
+//
+//    図の文字幅は PlantUML（Java）が計算し、SVG は textLength でその幅に文字を合わせる。
+//    そのため、Java が幅を計る書体と紙面で描く書体を同じフォントファイル
+//    （fonts/NotoSansJP-{Regular,Bold}.otf、CSS では "Diagram Sans"）にそろえる。
+//    Java はインストール済みのフォントしか使えないので、この 2 書体を OS にインストールしておく必要がある。
+const DIAGRAM_FONT = "Noto Sans JP";
+const plantumlCommand = (args) =>
+  process.env.PLANTUML_JAR
     ? ["java", ["-Djava.awt.headless=true", "-jar", process.env.PLANTUML_JAR, ...args]]
     : ["plantuml", args];
-  return execFileSync(cmd, cmdArgs, { input: src }).toString("utf8");
+const plantuml = (src) => {
+  // 配置は PlantUML 内蔵の smetana で計算する（Graphviz の版に左右されない）
+  const [cmd, args] = plantumlCommand(["-tsvg", "-pipe", "-charset", "UTF-8", "-Playout=smetana"]);
+  return execFileSync(cmd, args, { input: src }).toString("utf8");
 };
+{
+  const [cmd, args] = plantumlCommand(["-printfonts"]);
+  const fonts = execFileSync(cmd, args, { stdio: ["ignore", "pipe", "ignore"] }).toString("utf8");
+  if (!fonts.includes(`family=${DIAGRAM_FONT},`)) {
+    const msg =
+      `PlantUML（Java）から書体「${DIAGRAM_FONT}」が見つかりません。図の文字幅が正しく計算されません。\n` +
+      `  fonts/NotoSansJP-Regular.otf と fonts/NotoSansJP-Bold.otf を OS にインストールしてください` +
+      `（macOS: ~/Library/Fonts、Linux: ~/.local/share/fonts に置いて fc-cache -f）。`;
+    // CI では正式な出力を作るので失敗させる。手元では警告にとどめる
+    if (process.env.CI) throw new Error(msg);
+    console.warn(`warning: ${msg}`);
+  }
+}
 let fig = 0;
 md = md.replace(/^```plantuml\n([\s\S]*?)^```\n/gm, (_, src) => {
   fig += 1;
   const prefix = `fig${String(fig).padStart(2, "0")}-`;
-  const svg = plantuml(src)
+  // 図ごとの書体指定を取り除き、計測用の書体に差し替える
+  const source = src
+    .replace(/^\s*skinparam\s+defaultFontName\b.*\n/gm, "")
+    .replace(/^(@start\w+.*\n)/m, `$1skinparam defaultFontName "${DIAGRAM_FONT}"\n`);
+  const svg = plantuml(source)
     .replace(/<\?[^?]*\?>/g, "") // XML 宣言と <?plantuml ...?> を除く
     .replace(/<!--[\s\S]*?-->/g, "")
     // ルート要素の固定サイズを外して幅を版面に合わせる。
