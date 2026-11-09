@@ -3,6 +3,8 @@ name: Book PDF
 on:
   push:
     branches: [master]
+    # タグ v<版>.<刷> を打つと、その版を発行する（paths はタグには適用されない）
+    tags: ["v*"]
     paths:
       - blog.md
       - images/**
@@ -22,6 +24,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    outputs:
+      label: ${{ steps.edition.outputs.label }}
     defaults:
       run:
         working-directory: book
@@ -29,7 +33,12 @@ jobs:
       PLANTUML_VERSION: 1.2026.9
       PLANTUML_SHA256: aa4a1d06f8911c4b842beff4828dd955be431692b631a312d04c0e9fab9581de
     steps:
+      # 奥付の版の履歴をタグから作るので、全履歴とタグを取得する。
+      # PR では GitHub が作る一時的なマージコミットではなく、ブランチの先頭を製本する
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - uses: actions/setup-node@v4
         with:
@@ -78,10 +87,39 @@ jobs:
 
       - run: npm ci
       - run: npm run build
+        env:
+          BOOK_RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
       - run: npm run build:print
+        env:
+          BOOK_RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+      - id: edition
+        run: echo "label=$(cat build/edition-label.txt)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         with:
           name: e2ebok-pdf
           path: book/dist/*.pdf
           if-no-files-found: error
+
+  # タグから作った PDF を GitHub Release として公開する
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: e2ebok-pdf
+          path: dist
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          LABEL: ${{ needs.build.outputs.label }}
+        run: |
+          mv dist/e2ebok.pdf "dist/e2ebok-$TAG.pdf"
+          mv dist/e2ebok-print.pdf "dist/e2ebok-$TAG-print.pdf"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$LABEL" --notes "$LABEL（画面用 PDF と入稿用 PDF）" dist/*.pdf
